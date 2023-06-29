@@ -23,10 +23,59 @@ An abstract base class called `mp_value_type` is used to represent MessagePack d
 | mp_str_type | str | character(:) |
 | mp_bin_type | bin | byte, dimension(:) |
 | mp_arr_type | array | mp_value_type_ptr |
+| mp_map_type | map | mp_value_type_ptr, mp_value_type_ptr |
 | mp_ext_type | ext | byte, dimension(:) |
 | mp_timestamp_type | ext built-in | - |
-| mp_map_type | map | mp_value_type_ptr, mp_value_type_ptr |
 
 Data that is unpacked with be stored with these classes, and data that is to be packed must be assembled with these classes.
 
 ## Unpacking
+`msgpack` expects that serialized data will be passed into it as a `byte` array. There is one note here that users need to keep in mind: fortran does not support unsigned integers, and large portions of the MessagePack spec utilize unsigned integers. We'll get back to that later, but when printing serialized messagepack data to the console, use the provided `print_bytes_as_hex` function to print the data as unsigned hex values.
+```fortran
+subroutine print_bytes_as_hex(bytes, addhexmark)
+    ! prints a buffer of bytes as the unsigned hex version
+    ! @param[in] bytes - byte buffer to print
+    ! @param[in] addhexmark - If true, print with 0x prepended
+    byte, dimension(:), allocatable, intent(in) :: bytes
+    logical, intent(in) :: addhexmark
+```
+Produces something like this:
+```bash
+[ 0x85 0xA3 0x72 0x61 0x74 0x05 ...
+```
+`msgpack` attemps to handle this under the hood, but in certain cases requires the user to intervene.
+
+### Simple unpack
+Unpacking messagepack from a known set of data and print it to the console.
+```fortran
+program test
+    use messagepack
+    intrinsic none
+
+    class(msgpack), allocatable :: mp
+    class(mp_value_type), allocatable :: mpv
+    bytes, dimension(:), allocatable :: buffer
+
+    ! known messagepack
+    allocate(buffer(19))
+    buffer = (/-127,-93,109,115,103,-109,-91,104,101,108,108,111,-91,119,111,114,108,100,3/)
+    call print_bytes_as_hex(buffer, .true.)
+
+    mp = msgpack()
+    call mp%unpack(buffer, mpv)
+    if (mp%failed()) then
+        print *, mp%error_message
+        stop 1
+    endif()
+
+    call mp%print_value(mpv) ! pretty print the messagepack object to console
+end program
+```
+
+this will output to the console:
+```bash
+[ 0x81 0xA3 0x6D 0x73 0x67 0x93 0xA5 0x68 0x65 0x6C 0x6C 0x6F 0xA5 0x77 0x6F 0x72 0x6C 0x64 0x03  ]
+{
+  "msg" => ["hello", "world", 3, ] ,
+},
+```
