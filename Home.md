@@ -3,7 +3,7 @@ Welcome to the **fortran-messagepack** wiki!
 This is an experimental library for handling [MessagePack](https://msgpack.org/) data within fortran. This library contains no dependencies and only relies upon Fortran 2003 minimum.
 
 ## QuickStart
-For new users, please [go here](../QuickStart) for a first introduction to this library.
+For new users, please [go here](./QuickStart) for a first introduction to this library.
 
 ## Compilation
 ### Build Systems
