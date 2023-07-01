@@ -79,3 +79,50 @@ this will output to the console:
   "msg" => ["hello", "world", 3, ] ,
 },
 ```
+
+### Basic Packing
+Example: assemble an array of various values and serialize it. The class used to support this is `mp_arr_type`:
+```fortran
+type, extends(mp_value_type) :: mp_arr_type
+        class(mp_value_type_ptr), allocatable, dimension(:) :: value
+...
+```
+This class uses the `mp_value_type_ptr` class, which is defined as so:
+```fortran
+type :: mp_value_type_ptr
+    class(mp_value_type), allocatable :: obj
+end type
+```
+The constructor for `mp_arr_type` takes in an integer parameter representing the number of values that it needs to contain. To see this in action, follow the example program below:
+
+```fortran
+program test
+    use iso_fortran_env
+    use messagepack
+    intrinsic none
+
+    class(msgpack), allocatable :: mp
+    class(mp_arr_type), allocatable :: mp_arr
+    bytes, dimension(:), allocatable :: buffer
+
+    mp = msgpack()
+
+    mp_arr = mp_arr_type(5_int64) ! an array of 5 elements
+    mp_arr%value(1)%obj = mp_bool_type(.true.)
+    mp_arr%value(2)%obj = mp_str_type("hello world")
+    mp_arr%value(3)%obj = mp_int_type(3500)
+    mp_arr%value(4)%obj = mp_nil_type()
+    mp_arr%value(5)%obj = mp_int_type(-4)
+
+    call mp%pack_alloc(mp_arr, buffer)
+    if (mp%failed()) then
+        print *, mp%error_message
+        stop 1
+    end if
+    call print_bytes_as_hex(buffer, .true.)
+end program
+```
+
+This program will (should) output the following to the console:
+```bash
+```
