@@ -107,7 +107,7 @@ program test
 
     mp = msgpack()
 
-    mp_arr = mp_arr_type(5_int64) ! an array of 5 elements
+    mp_arr = mp_arr_type(5) ! an array of 5 elements
     mp_arr%value(1)%obj = mp_bool_type(.true.)
     mp_arr%value(2)%obj = mp_str_type("hello world")
     mp_arr%value(3)%obj = mp_int_type(3500)
@@ -131,4 +131,9 @@ This program will (should) output the following to the console:
 Pass this into a free messagepack to json convert (like [this one](https://kawanet.github.io/msgpack-lite/) to try this out yourself!
 
 ## Complications
-TODO
+
+### Unsigned integers
+Fortran does not natively support unsigned integers. The library has utilities to deal with this and make the conversion largely transparent, TODO
+
+### 128 bit integers
+...
