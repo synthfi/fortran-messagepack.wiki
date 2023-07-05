@@ -5,6 +5,8 @@ This is an experimental library for handling [MessagePack](https://msgpack.org/)
 ## QuickStart
 For new users, please [go here](./QuickStart) for a first introduction to this library.
 
+The [Advanced Usage](./Advanced-Usage) has more details on the API and limitations of the library.
+
 ## Compilation
 ### Build Systems
 - [CMake](https://cmake.org/)
